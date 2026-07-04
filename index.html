@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DU BLOCK AU MONDE</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:#0a0a0a; color:#e0e0e0; font-family:-apple-system,sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:10px 6px 20px; touch-action:manipulation; overflow-x:hidden; }
+.screen { display:none; flex-direction:column; align-items:center; width:100%; }
+.screen.active { display:flex; }
+
+/* START */
+#s-start { justify-content:center; min-height:96vh; gap:18px; text-align:center; padding:20px; position:relative; overflow:hidden; background:radial-gradient(ellipse at top, #1a1a2e 0%, #0d0d1a 45%, #0a0a0a 100%); width:100vw; margin:-10px -6px -20px; }
+.float-emoji { position:absolute; font-size:1.6rem; opacity:0.13; pointer-events:none; animation:floatUp linear infinite; }
+@keyframes floatUp { 0%{transform:translateY(105vh) rotate(0deg)} 100%{transform:translateY(-10vh) rotate(30deg)} }
+@keyframes titlePop { 0%{transform:scale(0.7);opacity:0} 60%{transform:scale(1.06)} 100%{transform:scale(1);opacity:1} }
+@keyframes pulseBtn { 0%,100%{transform:scale(1);box-shadow:0 6px 0 #b8960a, 0 0 24px #FFD93D33} 50%{transform:scale(1.04);box-shadow:0 6px 0 #b8960a, 0 0 44px #FFD93D66} }
+.title { font-size:2.5rem; font-weight:900; letter-spacing:5px; color:#FFD93D; line-height:1.15; text-shadow:0 5px 0 #7a6205, 0 0 40px #FFD93D44; animation:titlePop 0.7s cubic-bezier(.34,1.56,.64,1) both; position:relative; z-index:2; }
+.sub { font-size:0.6rem; letter-spacing:5px; color:#666; text-transform:uppercase; position:relative; z-index:2; }
+.start-best { position:relative; z-index:2; background:#ffffff08; border:1px solid #ffffff12; border-radius:14px; padding:10px 26px; }
+.start-best-label { font-size:0.5rem; letter-spacing:3px; color:#666; text-transform:uppercase; }
+.start-best-val { font-size:1.7rem; font-weight:900; color:#fff; }
+.btn { background:#FFD93D; color:#000; border:none; padding:16px 60px; border-radius:14px; font-weight:900; font-size:1.3rem; letter-spacing:4px; cursor:pointer; margin-top:6px; transition:transform 0.1s; position:relative; z-index:2; animation:pulseBtn 2s ease infinite; }
+.btn:active { transform:scale(0.93); }
+.btn-ghost { background:#ffffff08; border:1px solid #ffffff15; color:#888; font-size:0.8rem; letter-spacing:2px; padding:11px 28px; border-radius:12px; cursor:pointer; margin-top:2px; position:relative; z-index:2; }
+.start-legend { position:relative; z-index:2; background:#ffffff06; border:1px solid #ffffff10; border-radius:14px; padding:12px 16px; width:100%; max-width:330px; }
+.start-legend .legend-label { font-size:0.5rem; letter-spacing:3px; color:#555; text-transform:uppercase; margin-bottom:8px; }
+.start-legend .legend-chain { font-size:1.05rem; gap:1px; flex-wrap:nowrap; white-space:nowrap; overflow-x:auto; justify-content:flex-start; padding-bottom:2px; }
+.start-legend .legend-chain::-webkit-scrollbar { display:none; }
+.start-legend .arr { font-size:0.5rem; color:#555; padding:0; }
+.how-row { display:none; }
+
+/* THEME SELECT */
+#s-themes { justify-content:flex-start; padding:24px 16px; gap:8px; }
+.themes-grid { display:flex; flex-direction:column; gap:8px; width:100%; max-width:320px; margin-top:10px; }
+.theme-card { display:flex; align-items:center; gap:12px; background:#161616; border:2px solid #2a2a2a; border-radius:12px; padding:12px 14px; cursor:pointer; transition:border-color 0.15s, transform 0.1s; }
+.theme-card:active { transform:scale(0.97); }
+.theme-card.selected { border-color:#FFD93D; background:#1a1600; }
+.theme-card.locked { opacity:0.4; }
+.theme-icon { font-size:1.8rem; width:40px; text-align:center; }
+.theme-info { flex:1; text-align:left; }
+.theme-name { font-size:0.9rem; font-weight:700; color:#fff; }
+.theme-chain { font-size:0.75rem; margin-top:2px; letter-spacing:-1px; }
+.theme-lock { font-size:0.55rem; color:#666; margin-top:2px; }
+.theme-badge { font-size:0.7rem; }
+.themes-sep { font-size:0.5rem; letter-spacing:3px; color:#444; text-transform:uppercase; text-align:center; margin:10px 0 2px; }
+.theme-actions { display:flex; align-items:center; gap:10px; }
+.theme-edit-btn, .theme-del-btn { font-size:1rem; cursor:pointer; padding:4px; opacity:0.7; }
+.theme-edit-btn:active, .theme-del-btn:active { opacity:1; transform:scale(0.9); }
+.custom-chain img { width:16px; height:16px; border-radius:4px; object-fit:cover; vertical-align:middle; margin:0 1px; }
+.theme-add-card { border-style:dashed; justify-content:center; }
+.theme-add-card .theme-icon { color:#FFD93D; }
+
+/* CUSTOM THEME EDITOR */
+#s-custom { justify-content:flex-start; padding:24px 16px; gap:10px; }
+.custom-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; max-width:320px; }
+.custom-slot { background:#161616; border:2px dashed #333; border-radius:10px; aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; position:relative; }
+.custom-slot.filled { border-style:solid; border-color:#6BCB77; }
+.custom-slot img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+.custom-slot-num { font-size:0.65rem; color:#555; font-weight:900; position:relative; z-index:2; background:#000000aa; padding:2px 6px; border-radius:4px; }
+.custom-slot-plus { font-size:1.3rem; color:#444; }
+.custom-name-input { width:100%; max-width:320px; background:#161616; border:1px solid #333; border-radius:8px; padding:10px; color:#fff; font-size:0.9rem; text-align:center; }
+
+/* HUD */
+.hud { display:flex; justify-content:space-between; align-items:center; width:100%; max-width:300px; margin-bottom:8px; }
+.hud-scores { display:flex; gap:20px; }
+.stat { text-align:center; }
+.stat-label { font-size:0.45rem; letter-spacing:3px; color:#444; text-transform:uppercase; }
+.stat-val { font-weight:900; font-size:1.5rem; color:#FFD93D; line-height:1.1; }
+.settings-btn { background:#161616; border:1px solid #2a2a2a; border-radius:8px; padding:8px 10px; cursor:pointer; font-size:1.1rem; line-height:1; }
+.themes-header { display:flex; align-items:center; justify-content:space-between; width:100%; max-width:320px; }
+
+/* PIECE */
+.difficulty-bar { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.diff-label { font-size:0.42rem; letter-spacing:2px; color:#555; text-transform:uppercase; }
+.diff-dots { display:flex; gap:4px; }
+.diff-dot { width:8px; height:8px; border-radius:50%; background:#2a2a2a; transition:background 0.3s; }
+.diff-dot.active { background:#FF922B; box-shadow:0 0 6px #FF922B88; }
+.piece-area { position:relative; width:100%; max-width:300px; display:flex; align-items:center; justify-content:center; margin-bottom:8px; height:70px; }
+.cur-piece { display:flex; align-items:center; gap:10px; background:#161616; border:1px solid #2a2a2a; border-radius:12px; padding:8px 16px; }
+.cur-emoji { font-size:2rem; line-height:1; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:8px; overflow:hidden; }
+.cur-emoji img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+.cur-info { text-align:left; }
+.cur-label { font-size:0.42rem; letter-spacing:3px; color:#444; text-transform:uppercase; }
+.cur-name { font-size:0.9rem; font-weight:700; color:#fff; margin-top:1px; }
+.cur-pts { font-size:0.6rem; color:#FFD93D; }
+.next-piece { position:absolute; top:0; right:0; display:flex; flex-direction:column; align-items:center; opacity:0.35; background:#161616; border:1px solid #222; border-radius:8px; padding:5px 8px; }
+.next-label { font-size:0.38rem; letter-spacing:2px; color:#555; text-transform:uppercase; margin-bottom:2px; }
+.next-emoji { font-size:1.2rem; line-height:1; width:26px; height:26px; display:flex; align-items:center; justify-content:center; border-radius:5px; overflow:hidden; }
+.next-emoji img { width:100%; height:100%; object-fit:cover; border-radius:5px; }
+.next-name { font-size:0.5rem; color:#888; margin-top:2px; }
+
+/* GRID */
+#grid { display:grid; grid-template-columns:repeat(5, 54px); gap:4px; background:#161616; border:1px solid #222; border-radius:12px; padding:7px; margin-bottom:8px; }
+.cell { width:54px; height:54px; border-radius:8px; background:#1a1a1a; border:1px solid #252525; display:flex; align-items:center; justify-content:center; font-size:1.7rem; cursor:pointer; transition:border-color 0.1s, background 0.1s; overflow:hidden; position:relative; }
+.cell img { width:100%; height:100%; object-fit:cover; }
+.cell:active { transform:scale(0.88); }
+.cell.hint-fusion { border-color:#6BCB77; background:#0f1f0f; box-shadow:0 0 8px #6BCB7733; }
+.cell.hint-near { border-color:#3a6a3a; background:#111811; }
+
+/* LEGEND */
+.legend { background:#161616; border:1px solid #222; border-radius:8px; padding:6px 10px; width:100%; max-width:300px; text-align:center; }
+.legend-label { font-size:0.42rem; letter-spacing:2px; color:#333; text-transform:uppercase; margin-bottom:4px; }
+.legend-chain { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:1px; font-size:0.88rem; }
+.legend-chain img { width:16px; height:16px; border-radius:3px; object-fit:cover; vertical-align:middle; }
+.arr { color:#333; font-size:0.5rem; padding:0 1px; }
+
+/* ANIMS */
+@keyframes popIn { 0%{transform:scale(0.3);opacity:0} 60%{transform:scale(1.25);opacity:1} 100%{transform:scale(1)} }
+@keyframes mergeFlash { 0%{transform:scale(1);filter:brightness(1)} 30%{transform:scale(1.5);filter:brightness(2.5)} 60%{transform:scale(0.9);filter:brightness(1.5)} 100%{transform:scale(1);filter:brightness(1)} }
+@keyframes fadeUp { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-40px)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+@keyframes particleFly { 0%{opacity:1;transform:scale(1) translate(0,0)} 100%{opacity:0;transform:scale(0) translate(var(--tx),var(--ty))} }
+@keyframes comboIn { 0%{transform:translate(-50%,-50%) scale(0.3);opacity:0} 60%{transform:translate(-50%,-50%) scale(1.1);opacity:1} 100%{transform:translate(-50%,-50%) scale(1);opacity:1} }
+@keyframes comboOut { 0%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)} }
+@keyframes confettiFall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+@keyframes bounceIn { 0%{transform:scale(0);opacity:0} 60%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+@keyframes slideUp { 0%{opacity:0;transform:translateY(30px)} 100%{opacity:1;transform:translateY(0)} }
+.cell.anim-pop { animation:popIn 0.3s cubic-bezier(.34,1.56,.64,1); }
+.cell.anim-merge { animation:mergeFlash 0.4s ease; }
+.anim-shake { animation:shake 0.25s ease; }
+.score-pop { position:fixed; color:#FFD93D; font-weight:900; font-size:0.9rem; pointer-events:none; animation:fadeUp 0.8s ease forwards; z-index:10; white-space:nowrap; transform:translateX(-50%); }
+.particle { position:fixed; pointer-events:none; z-index:150; border-radius:50%; animation:particleFly 0.7s ease forwards; }
+.confetti { position:fixed; pointer-events:none; z-index:400; width:8px; height:8px; border-radius:2px; animation:confettiFall var(--dur) var(--delay) ease-in forwards; }
+
+/* COMBO */
+#combo-display { position:fixed; top:40%; left:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:300; display:none; flex-direction:column; align-items:center; }
+#combo-display.show { display:flex; animation:comboIn 0.4s cubic-bezier(.34,1.56,.64,1) forwards; }
+#combo-display.hide { display:flex; animation:comboOut 0.3s ease forwards; }
+.combo-text { font-size:3rem; font-weight:900; color:#FFD93D; text-shadow:0 0 30px #FFD93D, 0 4px 0 #b8960a; letter-spacing:4px; -webkit-text-stroke:2px #b8960a; }
+.combo-sub { font-size:0.8rem; color:#fff; letter-spacing:3px; text-transform:uppercase; margin-top:-4px; }
+
+#toast { position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-80px); background:#FFD93D; color:#000; font-weight:900; font-size:0.9rem; letter-spacing:2px; padding:8px 20px; border-radius:30px; white-space:nowrap; z-index:600; pointer-events:none; transition:transform 0.3s cubic-bezier(.34,1.56,.64,1); }
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+/* GAME OVER */
+#s-over { justify-content:center; min-height:100vh; text-align:center; padding:30px 20px; gap:16px; position:relative; overflow:hidden; }
+.over-gameover { font-size:2.4rem; font-weight:900; color:#FFD93D; letter-spacing:4px; animation:bounceIn 0.6s cubic-bezier(.34,1.56,.64,1) 0.1s both; text-shadow:0 4px 0 #b8960a; }
+.over-score-label { font-size:0.6rem; letter-spacing:4px; color:#888; text-transform:uppercase; animation:slideUp 0.4s ease 0.3s both; }
+.over-score-val { font-size:3.5rem; font-weight:900; color:#fff; line-height:1; animation:bounceIn 0.5s cubic-bezier(.34,1.56,.64,1) 0.4s both; }
+.over-best-label { font-size:0.6rem; letter-spacing:4px; color:#888; text-transform:uppercase; animation:slideUp 0.4s ease 0.5s both; margin-top:8px; }
+.over-best-val { font-size:2.2rem; font-weight:900; color:#FFD93D; animation:bounceIn 0.5s cubic-bezier(.34,1.56,.64,1) 0.6s both; }
+.over-building { font-size:0.7rem; color:#444; letter-spacing:2px; animation:slideUp 0.4s ease 0.7s both; }
+.over-play-btn { background:#6BCB77; border:none; border-radius:14px; padding:16px 50px; font-size:1.8rem; cursor:pointer; animation:bounceIn 0.5s cubic-bezier(.34,1.56,.64,1) 0.8s both; box-shadow:0 6px 0 #3a8a42; margin-top:12px; transition:transform 0.1s; }
+.over-play-btn:active { transform:scale(0.95) translateY(3px); box-shadow:0 3px 0 #3a8a42; }
+.over-home-btn { background:transparent; border:1px solid #333; color:#666; font-size:0.8rem; letter-spacing:3px; padding:10px 24px; border-radius:10px; cursor:pointer; margin-top:4px; animation:slideUp 0.4s ease 0.9s both; }
+
+/* SETTINGS */
+#settings-modal { position:fixed; inset:0; background:#000000bb; z-index:500; display:none; align-items:center; justify-content:center; }
+#settings-modal.open { display:flex; }
+.settings-box { background:#1a1a1a; border:1px solid #333; border-radius:16px; padding:20px; width:88%; max-width:320px; }
+.settings-title { font-size:1.2rem; font-weight:900; letter-spacing:4px; color:#FFD93D; text-align:center; margin-bottom:16px; }
+.settings-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #222; }
+.settings-row:last-of-type { border-bottom:none; }
+.settings-icon { font-size:1.3rem; width:30px; text-align:center; }
+.settings-name { flex:1; font-size:0.85rem; color:#ccc; letter-spacing:1px; }
+.toggle { position:relative; width:50px; height:28px; cursor:pointer; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; inset:0; background:#333; border-radius:28px; transition:0.3s; }
+.toggle-slider:before { content:""; position:absolute; width:22px; height:22px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:0.3s; }
+.toggle input:checked + .toggle-slider { background:#6BCB77; }
+.toggle input:checked + .toggle-slider:before { transform:translateX(22px); }
+.settings-action-btn { background:#FFD93D; color:#000; border:none; padding:8px 16px; border-radius:8px; font-weight:900; font-size:0.75rem; letter-spacing:2px; cursor:pointer; }
+.settings-close { display:block; width:100%; margin-top:14px; background:transparent; border:1px solid #333; color:#666; padding:10px; border-radius:8px; font-size:0.8rem; letter-spacing:2px; cursor:pointer; }
+
+/* ============ COLLECTION ============ */
+.collection-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; width:100%; max-width:320px; margin:14px 0; }
+.sticker-card { aspect-ratio:1; background:#161616; border:2px solid #2a2a2a; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px; }
+.sticker-card.unlocked { border-color:#FFD93D55; background:#1a1600; }
+.sticker-card.locked { opacity:0.4; }
+.sticker-emoji { font-size:2rem; }
+.sticker-card img { width:44px; height:44px; border-radius:8px; object-fit:cover; }
+.sticker-silhouette { filter:grayscale(1); opacity:0.3; }
+.sticker-name { font-size:0.55rem; color:#fff; font-weight:700; text-align:center; }
+.sticker-theme { font-size:0.45rem; color:#666; text-align:center; }
+
+/* ============ STICKER UNLOCK POPUP ============ */
+.sticker-modal { position:fixed; inset:0; background:#000000cc; z-index:700; display:none; align-items:center; justify-content:center; }
+.sticker-modal.open { display:flex; }
+.sticker-modal-box { background:#1a1a1a; border:2px solid #FFD93D; border-radius:20px; padding:28px 24px; width:80%; max-width:300px; text-align:center; animation:bounceIn 0.5s cubic-bezier(.34,1.56,.64,1) both; box-shadow:0 0 40px #FFD93D44; }
+.sticker-modal-label { font-size:0.75rem; letter-spacing:2px; color:#FFD93D; font-weight:900; margin-bottom:14px; }
+.sticker-unlock-visual { font-size:4rem; margin-bottom:10px; }
+.sticker-unlock-visual img { width:90px; height:90px; border-radius:16px; object-fit:cover; }
+.sticker-unlock-name { font-size:1.1rem; font-weight:900; color:#fff; }
+.sticker-unlock-theme { font-size:0.7rem; color:#888; margin-top:2px; }
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="s-start" class="screen active">
+  <div id="float-bg"></div>
+  <div class="title">DU BLOCK<br>AU MONDE</div>
+  <div class="sub">Fusionne jusqu'au sommet</div>
+  <div class="start-best">
+    <div class="start-best-label">🏆 MEILLEUR SCORE</div>
+    <div class="start-best-val" id="start-best-val">0</div>
+  </div>
+  <button class="btn" onclick="startGame()">JOUER</button>
+  <button class="btn-ghost" onclick="openThemes()">🎨 THÈMES</button>
+</div>
+
+<!-- THEMES -->
+<div id="s-themes" class="screen">
+  <div class="themes-header">
+    <div class="title" style="font-size:1.4rem">THÈMES</div>
+    <div class="settings-btn" onclick="openCollection()">🏅</div>
+  </div>
+  <div class="sub">Choisis ton univers</div>
+  <div class="themes-grid" id="themes-grid"></div>
+  <button class="btn" style="width:100%;max-width:320px" onclick="show('s-start')">RETOUR</button>
+</div>
+
+<!-- CUSTOM EDITOR -->
+<div id="s-custom" class="screen">
+  <div class="title" style="font-size:1.3rem">THÈME PERSO</div>
+  <div class="sub">8 photos du plus petit au plus grand</div>
+  <input type="text" class="custom-name-input" id="custom-name" placeholder="Nom de ton thème" maxlength="20">
+  <div class="custom-grid" id="custom-grid"></div>
+  <input type="file" id="photo-input" accept="image/*" style="display:none">
+  <button class="btn" style="width:100%;max-width:320px" onclick="saveCustomTheme()">SAUVEGARDER</button>
+  <button class="btn-ghost" style="width:100%;max-width:320px" onclick="show('s-themes')">RETOUR</button>
+</div>
+
+<!-- COLLECTION -->
+<div id="s-collection" class="screen">
+  <div class="title" style="font-size:1.4rem">🏅 COLLECTION</div>
+  <div class="sub" id="collection-progress">0 / 0 stickers débloqués</div>
+  <div class="collection-grid" id="collection-grid"></div>
+  <button class="btn" style="width:100%;max-width:320px" onclick="show('s-start')">RETOUR</button>
+</div>
+
+<!-- GAME -->
+<div id="s-game" class="screen">
+  <div class="hud">
+    <div class="hud-scores">
+      <div class="stat"><div class="stat-label">SCORE</div><div class="stat-val" id="h-score">0</div></div>
+      <div class="stat"><div class="stat-label">MEILLEUR</div><div class="stat-val" id="h-best">0</div></div>
+    </div>
+    <div class="settings-btn" onclick="openSettings()">⚙️</div>
+  </div>
+  <div class="difficulty-bar" id="difficulty-bar">
+    <div class="diff-label">DIFFICULTÉ</div>
+    <div class="diff-dots" id="diff-dots"></div>
+  </div>
+  <div class="piece-area">
+    <div class="cur-piece">
+      <div class="cur-emoji" id="cur-emoji"></div>
+      <div class="cur-info">
+        <div class="cur-label">À POSER</div>
+        <div class="cur-name" id="cur-name"></div>
+        <div class="cur-pts" id="cur-pts"></div>
+      </div>
+    </div>
+    <div class="next-piece">
+      <div class="next-label">SUIVANT</div>
+      <div class="next-emoji" id="next-emoji"></div>
+      <div class="next-name" id="next-name"></div>
+    </div>
+  </div>
+  <div id="grid"></div>
+  <div class="legend"><div class="legend-label">ALIGNE 3 IDENTIQUES POUR FUSIONNER</div><div class="legend-chain" id="leg2"></div></div>
+</div>
+
+<!-- GAME OVER -->
+<div id="s-over" class="screen">
+  <div class="over-gameover">BLOCK PLEIN</div>
+  <div>
+    <div class="over-score-label">SCORE</div>
+    <div class="over-score-val" id="over-score">0</div>
+  </div>
+  <div>
+    <div class="over-best-label">MEILLEUR SCORE</div>
+    <div class="over-best-val" id="over-best">0</div>
+  </div>
+  <div class="over-building" id="over-building"></div>
+  <button class="over-play-btn" onclick="startGame()">▶</button>
+  <button class="over-home-btn" onclick="updateStartBest();spawnFloatingEmojis();show('s-start')">ACCUEIL</button>
+</div>
+
+<!-- STICKER UNLOCK POPUP -->
+<div id="sticker-unlock-modal" class="sticker-modal">
+  <div class="sticker-modal-box">
+    <div class="sticker-modal-label">🎉 STICKER DÉBLOQUÉ !</div>
+    <div class="sticker-unlock-visual" id="sticker-unlock-visual"></div>
+    <div class="sticker-unlock-name" id="sticker-unlock-name"></div>
+    <div class="sticker-unlock-theme" id="sticker-unlock-theme"></div>
+    <button class="btn" style="margin-top:14px" onclick="closeStickerUnlock()">GÉNIAL !</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings-modal">
+  <div class="settings-box">
+    <div class="settings-title">RÉGLAGES</div>
+    <div class="settings-row">
+      <span class="settings-icon">🔊</span>
+      <span class="settings-name">Son</span>
+      <label class="toggle"><input type="checkbox" id="toggle-sound" checked onchange="saveSetting('sound',this.checked)"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="settings-row">
+      <span class="settings-icon">🎨</span>
+      <span class="settings-name">Thèmes</span>
+      <button class="settings-action-btn" onclick="closeSettings();openThemes()">VOIR</button>
+    </div>
+    <div class="settings-row">
+      <span class="settings-icon">🏠</span>
+      <span class="settings-name">Accueil</span>
+      <button class="settings-action-btn" onclick="goHome()">RETOUR</button>
+    </div>
+    <div class="settings-row">
+      <span class="settings-icon">🔄</span>
+      <span class="settings-name">Rejouer</span>
+      <button class="settings-action-btn" onclick="closeSettings();startGame()">JOUER</button>
+    </div>
+    <button class="settings-close" onclick="closeSettings()">FERMER</button>
+  </div>
+</div>
+
+<div id="combo-display"><div class="combo-text" id="combo-text">COMBO x2</div><div class="combo-sub">ENCHAÎNEMENT !</div></div>
+<div id="toast"></div>
+
+<script>
+// ============ THEMES ============
+const THEMES = {
+  block: {
+    name:"Du Block au Monde", icon:"🌍", unlock:0,
+    items:[
+      {e:"⛺",n:"Tente",p:1,c:"#8b7355"},
+      {e:"🏚",n:"Baraque",p:3,c:"#a0522d"},
+      {e:"🏠",n:"Maison",p:10,c:"#4a90d9"},
+      {e:"🏡",n:"Villa",p:30,c:"#6BCB77"},
+      {e:"🏢",n:"Immeuble",p:80,c:"#7b68ee"},
+      {e:"🏦",n:"Gratte-ciel",p:200,c:"#20b2aa"},
+      {e:"🌆",n:"Ville",p:500,c:"#ff8c00"},
+      {e:"🌍",n:"Le Monde",p:1500,c:"#4D96FF"},
+    ]
+  },
+  animaux: {
+    name:"Règne Animal", icon:"🦁", unlock:2500,
+    items:[
+      {e:"🐜",n:"Fourmi",p:1,c:"#8b4513"},
+      {e:"🐭",n:"Souris",p:3,c:"#999"},
+      {e:"🐰",n:"Lapin",p:10,c:"#ddd"},
+      {e:"🦊",n:"Renard",p:30,c:"#ff8c00"},
+      {e:"🐺",n:"Loup",p:80,c:"#708090"},
+      {e:"🦁",n:"Lion",p:200,c:"#DAA520"},
+      {e:"🐘",n:"Éléphant",p:500,c:"#A9A9A9"},
+      {e:"🦖",n:"T-Rex",p:1500,c:"#556B2F"},
+    ]
+  },
+  vehicules: {
+    name:"Vitesse", icon:"🚀", unlock:7500,
+    items:[
+      {e:"🛴",n:"Trottinette",p:1,c:"#888"},
+      {e:"🚲",n:"Vélo",p:3,c:"#4a90d9"},
+      {e:"🛵",n:"Scooter",p:10,c:"#ff6347"},
+      {e:"🚗",n:"Voiture",p:30,c:"#6BCB77"},
+      {e:"🏎",n:"F1",p:80,c:"#ff0000"},
+      {e:"🚁",n:"Hélico",p:200,c:"#20b2aa"},
+      {e:"✈️",n:"Avion",p:500,c:"#87CEEB"},
+      {e:"🚀",n:"Fusée",p:1500,c:"#FF4500"},
+    ]
+  },
+  bouffe: {
+    name:"Chef Étoilé", icon:"👨‍🍳", unlock:15000,
+    items:[
+      {e:"🍟",n:"Frites",p:1,c:"#FFD700"},
+      {e:"🌮",n:"Tacos",p:3,c:"#FFA500"},
+      {e:"🍔",n:"Burger",p:10,c:"#8B4513"},
+      {e:"🍕",n:"Pizza",p:30,c:"#FF6347"},
+      {e:"🍱",n:"Bento",p:80,c:"#DC143C"},
+      {e:"🦞",n:"Homard",p:200,c:"#FF4500"},
+      {e:"👨‍🍳",n:"Chef",p:500,c:"#FFF"},
+      {e:"⭐",n:"Étoile",p:1500,c:"#FFD700"},
+    ]
+  },
+  foot: {
+    name:"Champion", icon:"🏆", unlock:30000,
+    items:[
+      {e:"⚽",n:"Ballon",p:1,c:"#FFF"},
+      {e:"👟",n:"Crampons",p:3,c:"#4a90d9"},
+      {e:"🥅",n:"But",p:10,c:"#888"},
+      {e:"🏟",n:"Stade",p:30,c:"#6BCB77"},
+      {e:"🥉",n:"Bronze",p:80,c:"#CD7F32"},
+      {e:"🥈",n:"Argent",p:200,c:"#C0C0C0"},
+      {e:"🥇",n:"Or",p:500,c:"#FFD700"},
+      {e:"🏆",n:"Coupe",p:1500,c:"#FFD700"},
+    ]
+  },
+};
+
+const COLS=5,ROWS=5,SIZE=25;
+let board,score,best,cur,nxt,toastTimer,audioCtx,comboCount=0,comboTimer=null,bestBuilding=0;
+let sfxOn=true, totalScore=0, currentTheme="block", customThemesList=[], customPhotos=[], editSlot=0, editingCustomId=null;
+let unlockedStickers=[]; // liste des IDs de thème dont l'item final a été débloqué
+
+
+function B(){ // current theme items
+  if(currentTheme.startsWith("custom_")){
+    const t=customThemesList.find(c=>c.id===currentTheme);
+    if(t)return t.items;
+  }
+  return THEMES[currentTheme].items;
+}
+
+
+// ============ STORAGE ============
+function loadSettings(){
+  best=parseInt(localStorage.getItem("bm_best")||"0");
+  totalScore=parseInt(localStorage.getItem("bm_total")||"0");
+  sfxOn=localStorage.getItem("bm_sound")!=="false";
+  currentTheme=localStorage.getItem("bm_theme")||"block";
+  try{customThemesList=JSON.parse(localStorage.getItem("bm_customs")||"[]");}catch(e){customThemesList=[];}
+  try{unlockedStickers=JSON.parse(localStorage.getItem("bm_stickers")||"[]");}catch(e){unlockedStickers=[];}
+  if(currentTheme.startsWith("custom_")&&!customThemesList.find(c=>c.id===currentTheme))currentTheme="block";
+  const ts=document.getElementById("toggle-sound"); if(ts)ts.checked=sfxOn;
+  const hb=document.getElementById("h-best"); if(hb)hb.textContent=best;
+}
+function saveSetting(key,val){
+  if(key==="sound"){sfxOn=val;localStorage.setItem("bm_sound",val);}
+}
+function saveCustomThemesList(){
+  localStorage.setItem("bm_customs", JSON.stringify(customThemesList));
+}
+
+// ============ COLLECTION / STICKERS ============
+function getAllThemesForCollection(){
+  // Combine thèmes fixes + thèmes perso, chacun avec son item final
+  const fixed = Object.keys(THEMES).map(key=>({
+    id:key,
+    name:THEMES[key].name,
+    finalItem: THEMES[key].items[THEMES[key].items.length-1]
+  }));
+  const customs = customThemesList.map(t=>({
+    id:t.id,
+    name:t.name,
+    finalItem: t.items[t.items.length-1]
+  }));
+  return [...fixed, ...customs];
+}
+
+function unlockSticker(themeId){
+  if(unlockedStickers.includes(themeId))return; // déjà débloqué
+  unlockedStickers.push(themeId);
+  localStorage.setItem("bm_stickers", JSON.stringify(unlockedStickers));
+  const all = getAllThemesForCollection();
+  const t = all.find(x=>x.id===themeId);
+  if(t) showStickerUnlock(t);
+}
+
+function showStickerUnlock(themeEntry){
+  const modal=document.getElementById("sticker-unlock-modal");
+  const visual=themeEntry.finalItem.img ? `<img src="${themeEntry.finalItem.img}">` : themeEntry.finalItem.e;
+  document.getElementById("sticker-unlock-visual").innerHTML=visual;
+  document.getElementById("sticker-unlock-name").textContent=themeEntry.finalItem.n;
+  document.getElementById("sticker-unlock-theme").textContent=themeEntry.name;
+  modal.classList.add("open");
+  playCombo();
+  setTimeout(spawnConfetti,150);
+}
+function closeStickerUnlock(){
+  document.getElementById("sticker-unlock-modal").classList.remove("open");
+}
+
+function openCollection(){
+  renderCollection();
+  show("s-collection");
+}
+function renderCollection(){
+  const all = getAllThemesForCollection();
+  const grid=document.getElementById("collection-grid");
+  grid.innerHTML="";
+  let unlockedCount=0;
+  all.forEach(t=>{
+    const unlocked = unlockedStickers.includes(t.id);
+    if(unlocked)unlockedCount++;
+    const card=document.createElement("div");
+    card.className="sticker-card"+(unlocked?" unlocked":" locked");
+    const visual = unlocked
+      ? (t.finalItem.img ? `<img src="${t.finalItem.img}">` : `<span class="sticker-emoji">${t.finalItem.e}</span>`)
+      : `<span class="sticker-emoji sticker-silhouette">❓</span>`;
+    card.innerHTML=`
+      ${visual}
+      <div class="sticker-name">${unlocked?t.finalItem.n:"???"}</div>
+      <div class="sticker-theme">${t.name}</div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById("collection-progress").textContent = unlockedCount+" / "+all.length+" stickers débloqués";
+}
+
+// ============ THEME SCREEN ============
+function openThemes(){
+  renderThemes();
+  show("s-themes");
+}
+function renderThemes(){
+  const grid=document.getElementById("themes-grid");
+  grid.innerHTML="";
+
+  // Thèmes fixes (débloquables)
+  Object.keys(THEMES).forEach(key=>{
+    const t=THEMES[key];
+    const locked=totalScore<t.unlock;
+    const card=document.createElement("div");
+    card.className="theme-card"+(currentTheme===key?" selected":"")+(locked?" locked":"");
+    const chainHtml=t.items.map(i=>i.e).join("→");
+    card.innerHTML=`
+      <div class="theme-icon">${t.icon}</div>
+      <div class="theme-info">
+        <div class="theme-name">${t.name}</div>
+        <div class="theme-chain">${chainHtml}</div>
+        ${locked?`<div class="theme-lock">🔒 Débloque à ${t.unlock.toLocaleString()} pts cumulés (${totalScore.toLocaleString()}/${t.unlock.toLocaleString()})</div>`:""}
+      </div>
+      ${currentTheme===key?'<div class="theme-badge">✓</div>':""}
+    `;
+    card.addEventListener("click",()=>{
+      if(locked){toast("🔒 Encore "+(t.unlock-totalScore).toLocaleString()+" pts à cumuler !");return;}
+      currentTheme=key;
+      localStorage.setItem("bm_theme",key);
+      renderThemes();
+      spawnFloatingEmojis();
+      toast(t.icon+" "+t.name+" activé !");
+    });
+    grid.appendChild(card);
+  });
+
+  // Séparateur
+  const sep=document.createElement("div");
+  sep.className="themes-sep";
+  sep.textContent="THÈMES PERSO";
+  grid.appendChild(sep);
+
+  // Liste des thèmes perso créés
+  customThemesList.forEach(t=>{
+    const card=document.createElement("div");
+    card.className="theme-card"+(currentTheme===t.id?" selected":"");
+    const chainHtml=t.items.map(i=>`<img src="${i.img}">`).join("→");
+    card.innerHTML=`
+      <div class="theme-icon">📸</div>
+      <div class="theme-info">
+        <div class="theme-name">${t.name}</div>
+        <div class="theme-chain custom-chain">${chainHtml}</div>
+      </div>
+      <div class="theme-actions">
+        ${currentTheme===t.id?'<span class="theme-badge">✓</span>':""}
+        <span class="theme-edit-btn" data-id="${t.id}">✏️</span>
+        <span class="theme-del-btn" data-id="${t.id}">🗑</span>
+      </div>
+    `;
+    card.querySelector(".theme-edit-btn").addEventListener("click",(e)=>{
+      e.stopPropagation();
+      openCustomEditor(t.id);
+    });
+    card.querySelector(".theme-del-btn").addEventListener("click",(e)=>{
+      e.stopPropagation();
+      deleteCustomTheme(t.id);
+    });
+    card.addEventListener("click",()=>{
+      currentTheme=t.id;
+      localStorage.setItem("bm_theme",t.id);
+      renderThemes();
+      spawnFloatingEmojis();
+      toast("📸 "+t.name+" activé !");
+    });
+    grid.appendChild(card);
+  });
+
+  // Bouton créer un nouveau thème perso
+  const addCard=document.createElement("div");
+  addCard.className="theme-card theme-add-card";
+  addCard.innerHTML=`<div class="theme-icon">➕</div><div class="theme-info"><div class="theme-name">Créer un thème perso</div><div class="theme-chain">Utilise tes propres photos</div></div>`;
+  addCard.addEventListener("click",()=>openCustomEditor(null));
+  grid.appendChild(addCard);
+}
+
+// ============ CUSTOM THEME EDITOR ============
+function openCustomEditor(themeId){
+  editingCustomId=themeId;
+  const existing = themeId ? customThemesList.find(c=>c.id===themeId) : null;
+  customPhotos = existing ? [...existing.items.map(i=>i.img)] : [null,null,null,null,null,null,null,null];
+  document.getElementById("custom-name").value = existing ? existing.name : "";
+  renderCustomGrid();
+  show("s-custom");
+}
+function renderCustomGrid(){
+  const grid=document.getElementById("custom-grid");
+  grid.innerHTML="";
+  for(let i=0;i<8;i++){
+    const slot=document.createElement("div");
+    slot.className="custom-slot"+(customPhotos[i]?" filled":"");
+    slot.innerHTML=customPhotos[i]
+      ?`<img src="${customPhotos[i]}"><span class="custom-slot-num">${i+1}</span>`
+      :`<span class="custom-slot-plus">+</span><span class="custom-slot-num">${i+1}</span>`;
+    slot.addEventListener("click",()=>{
+      editSlot=i;
+      document.getElementById("photo-input").click();
+    });
+    grid.appendChild(slot);
+  }
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("photo-input").addEventListener("change",function(e){
+    const file=e.target.files[0];
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      // Resize image to save localStorage space
+      const img=new Image();
+      img.onload=function(){
+        const canvas=document.createElement("canvas");
+        const size=120;
+        canvas.width=size;canvas.height=size;
+        const ctx=canvas.getContext("2d");
+        // center crop
+        const min=Math.min(img.width,img.height);
+        const sx=(img.width-min)/2, sy=(img.height-min)/2;
+        ctx.drawImage(img,sx,sy,min,min,0,0,size,size);
+        customPhotos[editSlot]=canvas.toDataURL("image/jpeg",0.7);
+        renderCustomGrid();
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value="";
+  });
+});
+function saveCustomTheme(){
+  if(customPhotos.filter(p=>p).length<8){toast("Il faut 8 photos !");return;}
+  const name=document.getElementById("custom-name").value.trim()||"Mon Thème";
+  const pts=[1,3,10,30,80,200,500,1500];
+  const colors=["#8b7355","#a0522d","#4a90d9","#6BCB77","#7b68ee","#20b2aa","#ff8c00","#4D96FF"];
+  const items=customPhotos.map((img,i)=>({img:img,n:"Niveau "+(i+1),p:pts[i],c:colors[i]}));
+
+  try{
+    if(editingCustomId){
+      // Modification d'un thème existant
+      const t=customThemesList.find(c=>c.id===editingCustomId);
+      t.name=name; t.items=items;
+    } else {
+      // Nouveau thème
+      const id="custom_"+Date.now();
+      customThemesList.push({id, name, items});
+      currentTheme=id;
+      localStorage.setItem("bm_theme",id);
+    }
+    saveCustomThemesList();
+    toast("📸 Thème sauvegardé !");
+    spawnFloatingEmojis();
+    show("s-themes");
+    renderThemes();
+  }catch(e){
+    toast("⚠️ Photos trop lourdes, réessaie");
+  }
+}
+
+function deleteCustomTheme(themeId){
+  if(!confirm("Supprimer ce thème perso ?"))return;
+  customThemesList = customThemesList.filter(c=>c.id!==themeId);
+  saveCustomThemesList();
+  if(currentTheme===themeId){
+    currentTheme="block";
+    localStorage.setItem("bm_theme","block");
+  }
+  toast("🗑 Thème supprimé");
+  spawnFloatingEmojis();
+  renderThemes();
+}
+
+// ============ DISPLAY HELPERS ============
+function itemVisual(item,forCell){
+  if(item.img)return`<img src="${item.img}">`;
+  return item.e;
+}
+
+// ============ AUDIO ============
+function getAudio(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}catch(e){return null;}}
+function playPlace(){if(!sfxOn)return;try{const ctx=getAudio();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(440,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(880,ctx.currentTime+0.08);g.gain.setValueAtTime(0.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.15);o.start();o.stop(ctx.currentTime+0.15);}catch(e){}}
+function playMerge(level){if(!sfxOn)return;try{const ctx=getAudio();if(!ctx)return;[523,659,784,1047].slice(0,Math.min(level+1,4)).forEach((freq,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(freq,ctx.currentTime+i*0.07);g.gain.setValueAtTime(0.18,ctx.currentTime+i*0.07);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.07+0.25);o.start(ctx.currentTime+i*0.07);o.stop(ctx.currentTime+i*0.07+0.25);});}catch(e){}}
+function playFail(){if(!sfxOn)return;try{const ctx=getAudio();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(200,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(80,ctx.currentTime+0.2);g.gain.setValueAtTime(0.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.2);o.start();o.stop(ctx.currentTime+0.2);}catch(e){}}
+function playCombo(){if(!sfxOn)return;try{const ctx=getAudio();if(!ctx)return;[880,1100,1320].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(f,ctx.currentTime+i*0.06);g.gain.setValueAtTime(0.1,ctx.currentTime+i*0.06);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.06+0.15);o.start(ctx.currentTime+i*0.06);o.stop(ctx.currentTime+i*0.06+0.15);});}catch(e){}}
+
+// ============ FX ============
+function spawnParticles(x,y,color){for(let i=0;i<10;i++){const p=document.createElement("div");p.className="particle";const size=4+Math.random()*6,angle=Math.random()*Math.PI*2,dist=50+Math.random()*70;p.style.cssText=`width:${size}px;height:${size}px;background:${color};left:${x}px;top:${y}px;--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;`;document.body.appendChild(p);setTimeout(()=>p.remove(),700);}}
+function spawnConfetti(){const colors=["#FFD93D","#FF6B6B","#6BCB77","#4D96FF","#C77DFF","#FF922B"];for(let i=0;i<50;i++){const c=document.createElement("div");c.className="confetti";const dur=(1.5+Math.random()*2).toFixed(2)+"s",delay=(Math.random()*1).toFixed(2)+"s";c.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};--dur:${dur};--delay:${delay};transform:rotate(${Math.random()*360}deg);border-radius:${Math.random()>0.5?"50%":"2px"};`;document.body.appendChild(c);setTimeout(()=>c.remove(),(parseFloat(dur)+parseFloat(delay))*1000+100);}}
+function showScorePop(idx,label){const cells=document.querySelectorAll("#grid .cell");if(!cells[idx])return;const rect=cells[idx].getBoundingClientRect(),pop=document.createElement("div");pop.className="score-pop";pop.textContent=label;pop.style.left=(rect.left+rect.width/2)+"px";pop.style.top=rect.top+"px";document.body.appendChild(pop);setTimeout(()=>pop.remove(),800);}
+function showCombo(count){const el=document.getElementById("combo-display");document.getElementById("combo-text").textContent="COMBO x"+count;el.className="show";playCombo();clearTimeout(comboTimer);comboTimer=setTimeout(()=>{el.className="hide";setTimeout(()=>el.className="",300);},900);}
+
+// ============ GAME LOGIC ============
+function randLevel(){
+  // Difficulté progressive : plus le score monte, plus les items élevés sont fréquents
+  const items=B();
+  const maxIdx=Math.min(items.length-2, 5); // on tire jamais l'item final directement
+  // Poids de base (comme avant), on les décale progressivement vers le haut selon le score
+  const baseWeights=[55,28,10,4,2,1];
+  const stage=Math.min(4, Math.floor(score/800)); // 0 à 4, monte tous les 800 pts
+  const w=baseWeights.map((val,i)=>{
+    // Les items faibles (index bas) perdent du poids avec le stage, les hauts en gagnent
+    const shift = stage*6;
+    return Math.max(1, val - shift*(baseWeights.length-1-i)/baseWeights.length + shift*i/baseWeights.length);
+  });
+  const t=w.reduce((a,b)=>a+b,0);
+  let r=Math.random()*t;
+  for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i;}
+  return 0;
+}
+function getNeighbors(i){const r=Math.floor(i/COLS),c=i%COLS,ns=[];if(r>0)ns.push(i-COLS);if(r<ROWS-1)ns.push(i+COLS);if(c>0)ns.push(i-1);if(c<COLS-1)ns.push(i+1);return ns;}
+function getConnected(idx,level,vis){if(!vis)vis=new Set();if(vis.has(idx)||board[idx]!==level)return vis;vis.add(idx);getNeighbors(idx).forEach(n=>getConnected(n,level,vis));return vis;}
+
+function doMerges(idx){
+  const items=B();
+  const level=board[idx];
+  if(level===null||level>=items.length-1)return;
+  const group=getConnected(idx,level);
+  if(group.size>=3){
+    comboCount++;
+    const mult=comboCount>=2?comboCount:1;
+    const cells=[...group].slice(0,3);
+    const pts=items[level+1].p*2*mult;
+    cells.forEach(c=>{const el=document.querySelectorAll("#grid .cell")[c];if(el){el.classList.add("anim-merge");setTimeout(()=>el.classList.remove("anim-merge"),400);}});
+    cells.forEach(c=>board[c]=null);
+    const nl=level+1;
+    board[idx]=nl;
+    score+=pts;
+    if(nl>bestBuilding)bestBuilding=nl;
+    const cellEl=document.querySelectorAll("#grid .cell")[idx];
+    if(cellEl){const rect=cellEl.getBoundingClientRect();spawnParticles(rect.left+rect.width/2,rect.top+rect.height/2,items[nl].c);}
+    showScorePop(idx,mult>=2?"x"+mult+" +"+pts:"+"+pts);
+    playMerge(nl);
+    if(comboCount>=2){showCombo(comboCount);}else{toast("FUSION ! "+(items[nl].img?"📸":items[nl].e)+" "+items[nl].n+" !");}
+    if(nl===items.length-1){ unlockSticker(currentTheme); }
+    doMerges(idx);
+  }
+}
+
+function updateHUD(){document.getElementById("h-score").textContent=score;document.getElementById("h-best").textContent=best;updateDifficultyBar();}
+function updateDifficultyBar(){
+  const el=document.getElementById("diff-dots");
+  if(!el)return;
+  const stage=Math.min(4, Math.floor(score/800));
+  el.innerHTML="";
+  for(let i=0;i<5;i++){
+    const dot=document.createElement("div");
+    dot.className="diff-dot"+(i<=stage?" active":"");
+    el.appendChild(dot);
+  }
+}
+function updatePiece(){
+  const items=B();
+  document.getElementById("cur-emoji").innerHTML=itemVisual(items[cur]);
+  document.getElementById("cur-name").textContent=items[cur].n;
+  document.getElementById("cur-pts").textContent="+"+items[cur].p+" pts";
+  document.getElementById("next-emoji").innerHTML=itemVisual(items[nxt]);
+  document.getElementById("next-name").textContent=items[nxt].n;
+}
+
+function renderGrid(){
+  const items=B();
+  const g=document.getElementById("grid");g.innerHTML="";
+  board.forEach((cell,idx)=>{
+    const div=document.createElement("div");div.className="cell";
+    if(cell!==null){div.innerHTML=itemVisual(items[cell],true);}
+    else{const same=getNeighbors(idx).filter(n=>board[n]===cur).length;if(same>=2)div.classList.add("hint-fusion");else if(same===1)div.classList.add("hint-near");}
+    div.addEventListener("click",()=>placeAt(idx));
+    g.appendChild(div);
+  });
+}
+
+function placeAt(idx){
+  if(board[idx]!==null){playFail();shake();return;}
+  const items=B();
+  board[idx]=cur;score+=items[cur].p;
+  showScorePop(idx,"+"+items[cur].p);
+  playPlace();comboCount=0;
+  setTimeout(()=>{const cells=document.querySelectorAll("#grid .cell");if(cells[idx]){cells[idx].classList.add("anim-pop");setTimeout(()=>cells[idx].classList.remove("anim-pop"),300);}},10);
+  doMerges(idx);
+  cur=nxt;nxt=randLevel();
+  updateHUD();updatePiece();
+  if(board.every(c=>c!==null)){endGame();return;}
+  renderGrid();
+}
+
+function shake(){const g=document.getElementById("grid");g.classList.add("anim-shake");setTimeout(()=>g.classList.remove("anim-shake"),250);}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1600);}
+function renderLegend(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const items=B();
+  el.innerHTML=items.map((b,i)=>{
+    const v=b.img?`<img src="${b.img}">`:b.e;
+    return v+(i<items.length-1?'<span class="arr"> → </span>':'');
+  }).join('');
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
+
+// ============ SETTINGS ============
+function openSettings(){document.getElementById("settings-modal").classList.add("open");}
+function closeSettings(){document.getElementById("settings-modal").classList.remove("open");}
+function goHome(){closeSettings();updateStartBest();spawnFloatingEmojis();show("s-start");}
+
+// ============ GAME FLOW ============
+function startGame(){
+  closeSettings();
+  board=Array(SIZE).fill(null);
+  score=0;bestBuilding=0;comboCount=0;
+  cur=randLevel();nxt=randLevel();
+  updateHUD();updatePiece();renderGrid();renderLegend("leg2");
+  show("s-game");
+}
+
+function endGame(){
+  const items=B();
+  if(score>best){best=score;localStorage.setItem("bm_best",best);}
+  totalScore+=score;
+  localStorage.setItem("bm_total",totalScore);
+  document.getElementById("over-score").textContent=score.toLocaleString();
+  document.getElementById("over-best").textContent=best.toLocaleString();
+  const bV=items[bestBuilding].img?"📸":items[bestBuilding].e;
+  document.getElementById("over-building").textContent="Meilleur niveau : "+bV+" "+items[bestBuilding].n;
+  show("s-over");
+  setTimeout(spawnConfetti,200);
+}
+
+function spawnFloatingEmojis(){
+  const container=document.getElementById("float-bg");
+  if(!container)return;
+  container.innerHTML="";
+  const pool=B().map(i=>i.img?null:i.e).filter(Boolean);
+  const emojis=pool.length?pool:["⛺","🏠","🌍"];
+  for(let i=0;i<14;i++){
+    const s=document.createElement("span");
+    s.className="float-emoji";
+    s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left=(Math.random()*92)+"%";
+    s.style.fontSize=(1+Math.random()*1.6)+"rem";
+    s.style.animationDuration=(9+Math.random()*14)+"s";
+    s.style.animationDelay=(-Math.random()*20)+"s";
+    container.appendChild(s);
+  }
+}
+function updateStartBest(){
+  const el=document.getElementById("start-best-val");
+  if(el)el.textContent=best.toLocaleString();
+}
+function initApp(){
+  loadSettings();
+  spawnFloatingEmojis();
+  updateStartBest();
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",initApp);
+}else{
+  initApp();
+}
+</script>
+</body>
+</html>
